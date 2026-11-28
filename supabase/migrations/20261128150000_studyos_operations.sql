@@ -44,7 +44,7 @@ end;
 $$;
 
 create or replace function studyos_admin_private.require_owner()
-returns void language plpgsql security definer set search_path = '' as $
+returns void language plpgsql security definer set search_path = '' as $$
 begin
   if not exists (
     select 1 from studyos_admin_private.owner o
@@ -58,7 +58,7 @@ begin
     raise exception 'not authorized' using errcode = '42501';
   end if;
 end;
-$;
+$$;
 revoke all on function studyos_admin_private.require_owner() from public, anon, authenticated;
 
 create or replace function public.studyos_admin_operations(p_users uuid[])
