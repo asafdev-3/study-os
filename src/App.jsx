@@ -25,7 +25,6 @@ import GrowthMetrics from './components/GrowthMetrics'
 import StudyPrivacyChoice from './components/StudyPrivacyChoice'
 import { isDemo, demoExpiry, endDemo } from './lib/demo'
 
-const Admin = lazy(() => import('./pages/Admin'))
 const Lock = lazy(() => import('./pages/Lock'))
 const Dashboard = lazy(loadStudyRoute['/dashboard'])
 const Anotacoes = lazy(loadStudyRoute['/anotacoes'])
@@ -115,7 +114,10 @@ function AppContent({ sessao, bloqueado, desbloquear, onDemoEnd }) {
   }, [userId, bloqueado])
   const location = useLocation()
   const adminRoute = location.pathname === '/admin'
-  if (adminRoute && sessao && !bloqueado) return <Suspense fallback={<TelaCarregando />}><Admin /></Suspense>
+  useEffect(() => {
+    if (adminRoute) window.location.replace('/admin.html' + window.location.search + window.location.hash)
+  }, [adminRoute])
+  if (adminRoute) return <TelaCarregando />
   const comSidebar = !!sessao && !bloqueado && !SEM_SIDEBAR.includes(location.pathname)
 
   const scene = location.pathname.split('/')[1] || 'splash'

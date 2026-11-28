@@ -9,6 +9,7 @@ export default defineConfig({
   ],
   build: {
     rollupOptions: {
+      input: { app: 'index.html', admin: 'admin.html' },
       output: {
         manualChunks(id) {
           // React core — muda raramente, cache longo

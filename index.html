@@ -24,6 +24,21 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+      <script>
+      (() => {
+        if (location.pathname !== '/dashboard') return
+        const query = new URLSearchParams(location.search)
+        const hash = new URLSearchParams(location.hash.slice(1))
+        if (!query.has('code') && !hash.has('access_token') && !query.has('error') && !hash.has('error')) return
+        try {
+          const started = Number(sessionStorage.getItem('studyos.admin.oauth'))
+          if (started && Date.now() - started < 15 * 60 * 1000) {
+            sessionStorage.removeItem('studyos.admin.oauth')
+            location.replace('/admin' + location.search + location.hash)
+          }
+        } catch { /* Continue with the StudyOS login callback. */ }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
