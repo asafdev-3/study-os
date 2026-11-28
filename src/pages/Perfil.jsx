@@ -136,7 +136,7 @@ function ModalConquista({ conquista, onClose }) {
   )
 }
 
-function Perfil() {
+function Perfil({ canManagePrivacy }) {
   const navigate = useNavigate()
   const [conquistaSelecionada, setConquistaSelecionada] = useState(null)
   const [perfil, setPerfil] = useState(null)
@@ -217,6 +217,15 @@ function Perfil() {
       </div>
       {/* Espaço do topo no mobile */}
       <div className="md:hidden pt-14" />
+
+      {canManagePrivacy && (
+        <div className="flex justify-end pt-2">
+          <button type="button" className="rounded-xl border border-white/15 px-3 py-2 text-sm"
+            onClick={() => window.dispatchEvent(new Event('studyos:open-privacy'))}>
+            Preferências de privacidade
+          </button>
+        </div>
+      )}
 
       {/* Avatar + nível */}
       <div className="flex flex-col items-center pt-4 pb-4">

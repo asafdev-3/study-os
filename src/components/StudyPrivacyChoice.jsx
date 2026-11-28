@@ -9,10 +9,16 @@ export default function StudyPrivacyChoice({ userId }) {
   useEffect(() => {
     let active = true
     supabase.rpc('studyos_my_consents').then(({ data }) => {
-      if (active) { setChoice(data ?? null); setOpen(false) }
-    }).catch(() => { if (active) { setChoice(null); setOpen(false) } })
+      if (active) setChoice(data ?? null)
+    }).catch(() => { if (active) setChoice(null) })
     return () => { active = false }
   }, [userId])
+
+  useEffect(() => {
+    const showPreferences = () => setOpen(true)
+    window.addEventListener('studyos:open-privacy', showPreferences)
+    return () => window.removeEventListener('studyos:open-privacy', showPreferences)
+  }, [])
 
   async function save(analytics, marketing) {
     setSaving(true)
@@ -70,14 +76,16 @@ export default function StudyPrivacyChoice({ userId }) {
 
   if (choice === undefined) return null
   return <>
-    <button className="study-privacy-reopen" onClick={() => setOpen((value) => !value)}>{choice ? 'Privacidade' : 'Configurar privacidade'}</button>
+    {choice === null && !open && (
+      <button type="button" className="study-privacy-reopen" onClick={() => setOpen(true)}>Configurar privacidade</button>
+    )}
     {!open && choice?.marketing_consent && announcement && <aside className="study-privacy-choice" aria-label="Comunicado do StudyOS">
       <div><strong>{announcement.title}</strong><p>{announcement.message}</p></div>
       <div className="study-privacy-actions"><button onClick={dismissAnnouncement}>Dispensar</button></div>
     </aside>}
     {open && <aside className="study-privacy-choice" aria-label="Preferências de privacidade">
     <div><strong>Privacidade e personalização</strong><p>Com métricas, registramos dias de acesso, tempo em primeiro plano e sinais técnicos de falha. Se autorizar novidades, você poderá receber comunicados no StudyOS e seu e-mail ficará disponível para campanhas.</p></div>
-    <div className="study-privacy-actions"><button disabled={saving} onClick={() => save(false, false)}>Não permitir</button><button disabled={saving} onClick={() => save(true, false)}>Permitir métricas</button><button className="study-privacy-primary" disabled={saving} onClick={() => save(true, true)}>Métricas e novidades</button></div>
+    <div className="study-privacy-actions"><button type="button" disabled={saving} onClick={() => setOpen(false)}>Fechar</button><button disabled={saving} onClick={() => save(false, false)}>Não permitir</button><button disabled={saving} onClick={() => save(true, false)}>Permitir métricas</button><button className="study-privacy-primary" disabled={saving} onClick={() => save(true, true)}>Métricas e novidades</button></div>
   </aside>}
   </>
 }

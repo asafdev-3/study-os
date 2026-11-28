@@ -92,7 +92,7 @@ function AppRoutes({ sessao, bloqueado, desbloquear }) {
       <Route path="/anotacoes" element={<PageWrapper><Anotacoes /></PageWrapper>} />
       <Route path="/chat" element={<Chat key={sessao?.user.id} userId={sessao?.user.id} />} />
       <Route path="/lembretes" element={<PageWrapper><Lembretes key={sessao?.user.id} userId={sessao?.user.id} /></PageWrapper>} />
-      <Route path="/perfil" element={<PageWrapper><Perfil /></PageWrapper>} />
+      <Route path="/perfil" element={<PageWrapper><Perfil canManagePrivacy={Boolean(sessao) && !bloqueado && !isDemo(sessao)} /></PageWrapper>} />
       <Route path="/configuracoes/:secao?" element={<PageWrapper><Configuracoes /></PageWrapper>} />
       <Route path="/upgrade" element={<PageWrapper><Upgrade /></PageWrapper>} />
       <Route path="/sucesso" element={<PageWrapper><Sucesso /></PageWrapper>} />
