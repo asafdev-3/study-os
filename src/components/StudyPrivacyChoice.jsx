@@ -23,20 +23,60 @@ export default function StudyPrivacyChoice({ userId }) {
 
   useEffect(() => {
     if (!choice?.analytics_consent) return
-    const track = () => {
-      if (document.visibilityState !== 'visible') return
-      supabase.rpc('studyos_track_visit').then(({ error }) => { if (error) console.warn('[StudyOS] Atividade não registrada.', error.message) })
+    const pulse = (signal) => {
+      if (document.visibilityState === 'visible') void supabase.rpc('studyos_pulse', { p_signal: signal })
     }
-    track()
-    document.addEventListener('visibilitychange', track)
-    return () => document.removeEventListener('visibilitychange', track)
-  }, [choice, userId])
+    const resume = () => pulse('resume')
+    const error = () => pulse('error')
+    let lastTick = performance.now()
+    const clock = window.setInterval(() => {
+      const now = performance.now()
+      const delay = now - lastTick
+      lastTick = now
+      if (delay > 4000 && delay < 30000 && document.hasFocus()) pulse('stall')
+    }, 2000)
+    const beat = window.setInterval(() => pulse('presence'), 30000)
+    resume()
+    document.addEventListener('visibilitychange', resume)
+    window.addEventListener('error', error)
+    window.addEventListener('unhandledrejection', error)
+    return () => {
+      window.clearInterval(clock)
+      window.clearInterval(beat)
+      document.removeEventListener('visibilitychange', resume)
+      window.removeEventListener('error', error)
+      window.removeEventListener('unhandledrejection', error)
+    }
+  }, [choice?.analytics_consent, userId])
+
+  const [announcement, setAnnouncement] = useState(null)
+  useEffect(() => {
+    if (!choice?.marketing_consent) return
+    let active = true
+    const check = async () => {
+      if (document.visibilityState !== 'visible') return
+      const { data } = await supabase.rpc('studyos_latest_announcement')
+      if (active && data && !localStorage.getItem('studyos:announcement:' + userId + ':' + data.id)) setAnnouncement(data)
+    }
+    void check()
+    const timer = window.setInterval(check, 120000)
+    return () => { active = false; window.clearInterval(timer) }
+  }, [choice?.marketing_consent, userId])
+
+  function dismissAnnouncement() {
+    localStorage.setItem('studyos:announcement:' + userId + ':' + announcement.id, '1')
+    setAnnouncement(null)
+  }
 
   if (choice === undefined) return null
   return <>
     <button className="study-privacy-reopen" onClick={() => setOpen((value) => !value)}>{choice ? 'Privacidade' : 'Configurar privacidade'}</button>
+    {!open && choice?.marketing_consent && announcement && <aside className="study-privacy-choice" aria-label="Comunicado do StudyOS">
+      <div><strong>{announcement.title}</strong><p>{announcement.message}</p></div>
+      <div className="study-privacy-actions"><button onClick={dismissAnnouncement}>Dispensar</button></div>
+    </aside>}
     {open && <aside className="study-privacy-choice" aria-label="Preferências de privacidade">
-    <div><strong>Privacidade e personalização</strong><p>Com métricas, registramos os dias em que sua conta entra. Se autorizar novidades, seu email e frequência aparecerão no painel para campanhas. Isso não envia mensagens automaticamente.</p></div>
+    <div><strong>Privacidade e personalização</strong><p>Com métricas, registramos dias de acesso, tempo em primeiro plano e sinais técnicos de falha. Se autorizar novidades, você poderá receber comunicados no StudyOS e seu e-mail ficará disponível para campanhas.</p></div>
     <div className="study-privacy-actions"><button disabled={saving} onClick={() => save(false, false)}>Não permitir</button><button disabled={saving} onClick={() => save(true, false)}>Permitir métricas</button><button className="study-privacy-primary" disabled={saving} onClick={() => save(true, true)}>Métricas e novidades</button></div>
   </aside>}
   </>
