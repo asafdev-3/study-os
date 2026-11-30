@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
-import { AdminCampaigns, useAdminOperations } from './AdminOperations'
+import { AdminCampaigns } from './AdminOperations'
+import useAdminOperations from '../lib/useAdminOperations'
 import './Admin.css'
 const money=x=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(x/100)
 const num=x=>new Intl.NumberFormat('pt-BR').format(x)
