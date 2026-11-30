@@ -63,9 +63,9 @@
   } catch { return }
   if (!motionAllowed() || entry?.url !== location.pathname + location.search || Date.now() - entry.time > 15000) return
 
-  const started = performance.now()
   root.dataset.studyPassage = 'arriving'
   const layer = cover()
+  let revealing = false
   const observer = new MutationObserver(() => {
     if (document.querySelector('main, .study-upgrade, .study-room')) reveal()
   })
@@ -74,6 +74,8 @@
   if (document.querySelector('main, .study-upgrade, .study-room')) reveal()
 
   function reveal() {
+    if (revealing) return
+    revealing = true
     observer.disconnect()
     clearTimeout(timeout)
     setTimeout(() => {
@@ -82,6 +84,6 @@
         layer.remove()
         delete root.dataset.studyPassage
       }, 640)
-    }, Math.max(0, 2700 - (performance.now() - started)))
+    }, 0)
   }
 })()

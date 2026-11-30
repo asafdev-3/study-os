@@ -34,7 +34,12 @@ const responseBubble = document.getElementById('responseBubble');
 document.querySelectorAll('[data-reply]').forEach((button) => {
   button.addEventListener('click', () => {
     responseBubble.hidden = false;
-    responseBubble.textContent = button.dataset.reply;
+    const examples = {
+      'Sim, manda': 'Pergunta de revisão: quando um átomo perde elétrons, ele sofre oxidação ou redução? Tente responder antes de consultar suas notas.',
+      'Explica de novo': 'Oxidação é a perda de elétrons; redução é o ganho. As duas acontecem juntas: uma espécie cede os elétrons que a outra recebe.',
+      'Só um exemplo': 'Zn → Zn²⁺ + 2e⁻. O zinco perdeu dois elétrons, então sofreu oxidação. Salve essa relação como lembrete para revisar.',
+    };
+    responseBubble.textContent = examples[button.dataset.reply] ?? 'Escolha uma das opções para ver um exemplo de explicação.';
     document.querySelectorAll('[data-reply]').forEach((b) => b.style.opacity = b === button ? '1' : '.42');
   });
 });
@@ -93,7 +98,10 @@ const priceSub = document.getElementById('priceSub');
 const priceBadge = document.getElementById('priceBadge');
 planButtons.forEach((btn) => {
   btn.addEventListener('click', () => {
-    planButtons.forEach((b) => b.classList.toggle('active', b === btn));
+    planButtons.forEach((b) => {
+      b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-pressed', String(b === btn));
+    });
     if (btn.dataset.plan === 'monthly') {
       priceValue.textContent = '18,99';
       priceSub.textContent = 'cobrado mensalmente · cancele quando quiser';

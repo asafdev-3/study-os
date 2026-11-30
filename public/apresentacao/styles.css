@@ -726,3 +726,14 @@ details p { margin:-6px 0 27px; color:#666269; line-height:1.65; max-width:650px
   .nfc-flow { gap: 4px; }
   .nfc-flow span { padding: 8px 6px; }
 }
+
+/* Keep attention on the product and the next action. */
+.hero-glow,.orb { animation:none; }
+.hero-glow { filter:blur(70px); opacity:.55; }
+.orb { opacity:.18; }
+.hero h1 { max-width:900px; }
+.trust-line { color:#a1a1ad; }
+.hero-copy.reveal { opacity:1; transform:none; filter:none; }
+.hero-copy.in-view :is(.eyebrow,h1,.hero-sub,.hero-actions,.trust-line) { animation:none; }
+
+.footer-bottom { color:#a1a1ad; }
